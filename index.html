@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>little box of love</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600&family=Special+Elite&family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #FBF3E7;
+    --paper-2: #F3E6D3;
+    --box: #C08B5C;
+    --box-dark: #93613A;
+    --box-light: #D9A876;
+    --ink: #3A2E27;
+    --coral: #F2645A;
+    --teal: #4FB6AE;
+    --gold: #E7A93D;
+    --sticker: #FBF3E7;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(242,100,90,0.06) 0, transparent 35%),
+      radial-gradient(circle at 85% 80%, rgba(79,182,174,0.08) 0, transparent 40%);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    cursor: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='3' y='2' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='5' y='2' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='9' y='2' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='11' y='2' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='2' y='4' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='4' y='4' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='6' y='4' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='8' y='4' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='10' y='4' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='12' y='4' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='2' y='6' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='4' y='6' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='6' y='6' width='2' height='2' fill='%23FFC7C0'/%3E%3Crect x='8' y='6' width='2' height='2' fill='%23FFC7C0'/%3E%3Crect x='10' y='6' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='12' y='6' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='3' y='8' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='5' y='8' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23FFC7C0'/%3E%3Crect x='9' y='8' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='11' y='8' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='4' y='10' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='6' y='10' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='8' y='10' width='2' height='2' fill='%23FF8A80'/%3E%3Crect x='10' y='10' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='5' y='12' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='7' y='12' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='9' y='12' width='2' height='2' fill='%23F2645A'/%3E%3Crect x='6' y='14' width='2' height='2' fill='%23F2645A'/%3E%3C/svg%3E") 8 8, auto;
+  }
+
+  * { cursor: inherit; }
+
+  .stage{
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 40px 16px;
+  }
+
+  .back-arrow{
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.6);
+    border: none;
+    border-radius: 20px;
+    padding: 8px 14px 8px 10px;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease;
+    z-index: 20;
+  }
+  .back-arrow.show{
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .back-arrow:hover{
+    background: rgba(255,255,255,0.9);
+  }
+
+  .title{
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(14px, 3vw, 24px);
+    color: var(--coral);
+    text-align: center;
+    letter-spacing: 1px;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.06);
+    margin: 10px 0 0 0;
+    z-index: 5;
+  }
+
+  .footer{
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(8px, 1.6vw, 11px);
+    color: var(--box-dark);
+    opacity: 0.75;
+    text-align: center;
+    margin: 0 0 6px 0;
+    z-index: 5;
+  }
+
+  .scene{
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- BOX ---------- */
+  .box-zone{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .box-zone.hidden{
+    opacity: 0;
+    transform: scale(0.4);
+    pointer-events: none;
+  }
+
+  .box-wrap{
+    position: relative;
+    width: 180px;
+    height: 160px;
+    transform-origin: 50% 90%;
+  }
+
+  .box-wrap.shake{
+    animation: shakeBox 2.2s ease-in-out infinite;
+  }
+
+  @keyframes shakeBox{
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    10% { transform: rotate(-4deg) translateY(-2px); }
+    20% { transform: rotate(4deg) translateY(0); }
+    30% { transform: rotate(-3deg) translateY(-1px); }
+    40% { transform: rotate(3deg) translateY(0); }
+    50% { transform: rotate(0deg) translateY(0); }
+    100% { transform: rotate(0deg) translateY(0); }
+  }
+
+  .box-wrap.pop{
+    animation: popBox 0.45s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popBox{
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18) rotate(-3deg); }
+    100% { transform: scale(1.3) rotate(0deg); }
+  }
+
+  .box-front{
+    position: absolute;
+    bottom: 0;
+    left: 10px;
+    width: 160px;
+    height: 120px;
+    background: linear-gradient(155deg, var(--box-light) 0%, var(--box) 55%, var(--box-dark) 100%);
+    border-radius: 3px;
+    box-shadow: 0 18px 30px -10px rgba(80,50,20,0.35), inset 0 0 0 2px rgba(0,0,0,0.05);
+  }
+  .box-front::before{ /* center seam tape */
+    content:"";
+    position:absolute;
+    left: 50%; top:0; bottom:0;
+    width: 22px;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.35);
+    border-left: 1px dashed rgba(0,0,0,0.08);
+    border-right: 1px dashed rgba(0,0,0,0.08);
+  }
+  .box-front::after{ /* horizontal shadow band from flap fold */
+    content:"";
+    position:absolute;
+    left:0; right:0; top:0; height: 14px;
+    background: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0));
+  }
+
+  .flap{
+    position: absolute;
+    width: 90px;
+    height: 46px;
+    background: linear-gradient(160deg, var(--box-light), var(--box));
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+  }
+  .flap.left{
+    left: 10px; top: 24px;
+    border-radius: 2px 10px 2px 2px;
+    transform: rotate(-3deg);
+    clip-path: polygon(0 30%, 100% 0, 100% 100%, 0% 100%);
+  }
+  .flap.right{
+    left: 90px; top: 24px;
+    border-radius: 10px 2px 2px 2px;
+    transform: rotate(3deg);
+    clip-path: polygon(0 0, 100% 30%, 100% 100%, 0 100%);
+  }
+
+  .tape{
+    position: absolute;
+    background: rgba(255,255,255,0.55);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .tape.t1{ width: 40px; height: 16px; top: 18px; left: 12px; transform: rotate(-18deg); border-radius: 2px;}
+  .tape.t2{ width: 40px; height: 16px; top: 18px; right: 12px; transform: rotate(18deg); border-radius: 2px;}
+
+  .sticker{
+    position: absolute;
+    left: 50%;
+    top: 58px;
+    width: 128px;
+    transform: translateX(-50%) rotate(-4deg);
+    background: var(--sticker);
+    border: 2px dashed var(--coral);
+    border-radius: 8px;
+    padding: 8px 6px 7px;
+    text-align: center;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    z-index: 2;
+  }
+  .sticker .l1{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--coral);
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+  }
+  .sticker .l2{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--ink);
+    margin-top: 5px;
+    letter-spacing: 0.5px;
+  }
+
+  .hint{
+    margin-top: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    color: var(--ink);
+    opacity: 0.55;
+  }
+  .hint .arrow{ display:inline-block; animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(3px);} }
+
+  /* ---------- ICON ORBIT ---------- */
+  .icons-orbit{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .icons-orbit.active{
+    pointer-events: auto;
+  }
+
+  .icon-item{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transform: scale(0);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .icon-item.show{
+    animation: burstIn 0.6s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+
+  @keyframes burstIn{
+    0%{ opacity:0; transform: translate(0,0) scale(0) rotate(0deg); }
+    60%{ opacity:1; }
+    100%{ opacity:1; transform: translate(var(--tx), var(--ty)) scale(1) rotate(var(--rot)); }
+  }
+
+  .icon-item.float{
+    animation: burstIn 0.6s cubic-bezier(.34,1.56,.64,1) forwards, floaty 3.6s ease-in-out infinite;
+    animation-delay: 0s, var(--float-delay, 0s);
+  }
+
+  @keyframes floaty{
+    0%,100%{ transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); }
+    50%{ transform: translate(var(--tx), calc(var(--ty) - 10px)) rotate(calc(var(--rot) * -1)); }
+  }
+
+  .icon-circle{
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 16px rgba(60,30,10,0.18), inset 0 0 0 2px rgba(255,255,255,0.5);
+    transition: transform 0.2s ease;
+  }
+  .icon-item:hover .icon-circle{ transform: scale(1.1) rotate(-4deg); }
+
+  .icon-item .icon-label{
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    background: rgba(255,255,255,0.75);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  /* icon circle colors */
+  .c-voice{ background: #FFE3D6; }
+  .c-drawing{ background: #FFF3C4; }
+  .c-note{ background: #E4D9C9; }
+  .c-coupon{ background: #D8F0E8; }
+  .c-music{ background: #E3E8FA; }
+  .c-letter{ background: #FBE0E8; }
+
+  /* ---------- BIRTHDAY SURPRISE BANNER ---------- */
+  .bday-banner{
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    padding: 20px;
+  }
+  .bday-banner.pop{
+    animation: bdayPop 1.9s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  .bday-text{
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(20px, 6vw, 42px);
+    text-align: center;
+    line-height: 1.6;
+    color: var(--coral);
+    text-shadow:
+      3px 3px 0 #fff,
+      6px 6px 0 rgba(58,46,39,0.15);
+    transform: scale(0);
+  }
+  @keyframes bdayPop{
+    0%{ opacity: 0; }
+    8%{ opacity: 1; }
+    18%{ opacity: 1; }
+    85%{ opacity: 1; }
+    100%{ opacity: 0; }
+  }
+  .bday-banner.pop .bday-text{
+    animation: bdayTextPop 1.9s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes bdayTextPop{
+    0%{ transform: scale(0) rotate(-8deg); }
+    20%{ transform: scale(1.15) rotate(4deg); }
+    32%{ transform: scale(0.96) rotate(-2deg); }
+    42%{ transform: scale(1.04) rotate(1deg); }
+    50%{ transform: scale(1) rotate(0deg); }
+    88%{ transform: scale(1) rotate(0deg); }
+    100%{ transform: scale(0.85) rotate(0deg); }
+  }
+
+  .confetti-fall{
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 39;
+    overflow: hidden;
+  }
+  .confetti-piece{
+    position: absolute;
+    top: -20px;
+    opacity: 0.95;
+    animation-name: confettiDrop;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  @keyframes confettiDrop{
+    0%{ transform: translateY(0) rotate(0deg); opacity: 0.95; }
+    100%{ transform: translateY(105vh) rotate(360deg); opacity: 0.9; }
+  }
+
+  /* ---------- MODAL ---------- */
+  .overlay{
+    position: fixed; inset:0;
+    background: rgba(58,46,39,0.45);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 50;
+    padding: 20px;
+  }
+  .overlay.open{ opacity: 1; pointer-events: all; }
+
+  .modal{
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 30px 26px 26px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+    transform: translateY(20px) scale(0.94);
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .overlay.open .modal{ transform: translateY(0) scale(1); }
+
+  .modal-close{
+    position: absolute;
+    top: 12px; right: 14px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.06);
+    color: var(--ink);
+    font-size: 16px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover{ background: rgba(0,0,0,0.12); }
+
+  .modal-eyebrow{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--coral);
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  /* --- content type skins --- */
+
+  /* Voice / iPod */
+  .skin-voice .player{
+    background: #1c1c1e;
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: inset 0 0 0 2px #333;
+  }
+  .skin-voice .screen{
+    background: linear-gradient(180deg,#cfe8d8,#b9dcc7);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Inter', sans-serif;
+    color: #2a3b2f;
+  }
+  .skin-voice .screen .np{ font-size: 10px; opacity: 0.7; letter-spacing: 1px; text-transform: uppercase;}
+  .skin-voice .screen .track{ font-size: 15px; font-weight: 600; margin-top: 4px;}
+  .skin-voice .wheel{
+    width: 110px; height: 110px;
+    margin: 18px auto 4px;
+    border-radius: 50%;
+    background: #ececec;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.25);
+  }
+  .skin-voice .wheel-center{ width: 42px; height: 42px; border-radius: 50%; background: #dcdcdc; box-shadow: inset 0 0 4px rgba(0,0,0,0.3);}
+  .skin-voice audio{ width: 100%; margin-top: 14px; }
+  .skin-voice .msg{ margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--ink); opacity: 0.85;}
+
+  /* Drawing / doodle */
+  .skin-drawing .pad{
+    background: #fffdf8;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 16px;
+    transform: rotate(-1deg);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.08);
+  }
+  .skin-drawing .caption{
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    text-align: center;
+    margin-top: 10px;
+    color: var(--ink);
+  }
+
+  /* Note / typewriter */
+  .skin-note .paper{
+    background: #fdfaf3;
+    padding: 20px 18px;
+    border-radius: 2px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    font-family: 'Special Elite', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #3a2e27;
+    white-space: pre-wrap;
+  }
+
+  /* Coupon */
+  .skin-coupon .ticket{
+    position: relative;
+    background: var(--gold);
+    background: linear-gradient(135deg, #F7C55A, #E7A93D);
+    border-radius: 10px;
+    padding: 20px 16px;
+    color: #4a3212;
+    border: 2px dashed rgba(255,255,255,0.7);
+  }
+  .skin-coupon .good-for{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    opacity: 0.75;
+  }
+  .skin-coupon .reward{
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-top: 8px;
+  }
+  .skin-coupon .code{
+    margin-top: 14px;
+    font-family: 'Inter', monospace;
+    font-size: 12px;
+    background: rgba(255,255,255,0.4);
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .skin-coupon .fine-print{
+    margin-top: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    opacity: 0.75;
+    font-style: italic;
+  }
+
+  /* Music / CD */
+  .skin-music .cd{
+    width: 140px; height: 140px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: conic-gradient(from 90deg, #f2645a, #e7a93d, #4fb6ae, #7a8cf0, #f2645a);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .skin-music .cd::before{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:50%;
+    background: repeating-radial-gradient(circle, rgba(255,255,255,0.15) 0 2px, transparent 2px 6px);
+  }
+  .skin-music .cd-hole{
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.15);
+    z-index: 1;
+  }
+  .skin-music .tracklist{
+    margin-top: 18px;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+  .skin-music .tracklist .num{ opacity: 0.5; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .skin-music .qr-wrap{
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .skin-music .qr-code{
+    border-radius: 10px;
+    background: #fff;
+    padding: 8px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+  .skin-music .qr-caption{
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--ink);
+    opacity: 0.65;
+  }
+  .skin-music .song-note{
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    text-align: center;
+    margin-top: 14px;
+    color: var(--ink);
+  }
+
+  /* Letter / envelope */
+  .skin-letter .letter-paper{
+    background: #fffaf2;
+    border-radius: 4px;
+    padding: 20px 20px 14px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 19px;
+    line-height: 1.7;
+    color: #3a2e27;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 480px){
+    .modal{ padding: 24px 18px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <button class="back-arrow" id="backArrow" aria-label="Back to package" title="Back to package">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>back to package</span>
+  </button>
+
+  <h1 class="title">little box of love</h1>
+
+  <div class="scene">
+    <div class="box-zone" id="boxZone">
+      <div class="box-wrap shake" id="boxWrap">
+        <div class="flap left"></div>
+        <div class="flap right"></div>
+        <div class="box-front"></div>
+        <div class="tape t1"></div>
+        <div class="tape t2"></div>
+        <div class="sticker">
+          <div class="l1">digital care<br>package</div>
+          <div class="l2">for Joshua</div>
+        </div>
+      </div>
+      <p class="hint">click the package <span class="arrow">↓</span></p>
+    </div>
+
+    <div class="icons-orbit" id="iconsOrbit"></div>
+  </div>
+
+  <p class="footer">happy birthday my love!</p>
+</div>
+
+<div class="bday-banner" id="bdayBanner">
+  <div class="bday-text">Happy Birthday<br>Joshua!</div>
+</div>
+<div class="confetti-fall" id="confettiFall"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+  // ---------------------------------------------------------------
+  // EDIT ME: replace the placeholder text/media below for each item.
+  // ---------------------------------------------------------------
+  const ITEMS = [
+    {
+      id: 'voice',
+      label: 'Voice',
+      iconClass: 'c-voice',
+      icon: `<svg width="34" height="34" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52" rx="6" fill="#fff" stroke="#3A2E27" stroke-width="2"/><circle cx="32" cy="40" r="13" fill="#e9e9e9" stroke="#3A2E27" stroke-width="2"/><circle cx="32" cy="40" r="4" fill="#3A2E27"/><rect x="26" y="12" width="12" height="8" rx="2" fill="#cfe8d8" stroke="#3A2E27" stroke-width="1.5"/></svg>`,
+      render: () => `
+        <div class="modal-eyebrow">VOICE MESSAGE</div>
+        <div class="skin-voice">
+          <div class="player">
+            <div class="screen">
+              <div class="np">Now playing</div>
+              <div class="track">A message for you</div>
+            </div>
+            <div class="wheel"><div class="wheel-center"></div></div>
+            <audio controls>
+              <source src="voice-message.ogg" type="audio/ogg">
+            </audio>
+          </div>
+          <p class="msg">press play, my love 💌</p>
+        </div>
+      `
+    },
+    {
+      id: 'note',
+      label: 'Note',
+      iconClass: 'c-note',
+      icon: `<svg width="34" height="34" viewBox="0 0 64 64"><rect x="10" y="30" width="44" height="20" rx="2" fill="#3A2E27"/><rect x="16" y="16" width="32" height="16" rx="2" fill="#8a8a8a" stroke="#3A2E27" stroke-width="2"/><rect x="20" y="46" width="24" height="10" fill="#c9c9c9" stroke="#3A2E27" stroke-width="1.5"/><circle cx="20" cy="40" r="2" fill="#fff"/><circle cx="28" cy="40" r="2" fill="#fff"/><circle cx="36" cy="40" r="2" fill="#fff"/><circle cx="44" cy="40" r="2" fill="#fff"/></svg>`,
+      render: () => `
+        <div class="modal-eyebrow">A TYPED NOTE</div>
+        <div class="skin-note">
+          <div class="paper">Hi my love!
+
+Happy Birthday! :) I'm so happy to be with you.
+
+More birthdays together lovey!</div>
+          <svg class="pixel-heart-note" width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges" style="display:block;margin:10px auto 0;">
+            <rect x="3" y="2" width="2" height="2" fill="#F2645A"/><rect x="5" y="2" width="2" height="2" fill="#F2645A"/>
+            <rect x="9" y="2" width="2" height="2" fill="#F2645A"/><rect x="11" y="2" width="2" height="2" fill="#F2645A"/>
+            <rect x="2" y="4" width="2" height="2" fill="#F2645A"/><rect x="4" y="4" width="2" height="2" fill="#FF8A80"/>
+            <rect x="6" y="4" width="2" height="2" fill="#F2645A"/><rect x="8" y="4" width="2" height="2" fill="#F2645A"/>
+            <rect x="10" y="4" width="2" height="2" fill="#FF8A80"/><rect x="12" y="4" width="2" height="2" fill="#F2645A"/>
+            <rect x="2" y="6" width="2" height="2" fill="#F2645A"/><rect x="4" y="6" width="2" height="2" fill="#FF8A80"/>
+            <rect x="6" y="6" width="2" height="2" fill="#FFC7C0"/><rect x="8" y="6" width="2" height="2" fill="#FFC7C0"/>
+            <rect x="10" y="6" width="2" height="2" fill="#FF8A80"/><rect x="12" y="6" width="2" height="2" fill="#F2645A"/>
+            <rect x="3" y="8" width="2" height="2" fill="#F2645A"/><rect x="5" y="8" width="2" height="2" fill="#FF8A80"/>
+            <rect x="7" y="8" width="2" height="2" fill="#FFC7C0"/><rect x="9" y="8" width="2" height="2" fill="#FF8A80"/>
+            <rect x="11" y="8" width="2" height="2" fill="#F2645A"/><rect x="4" y="10" width="2" height="2" fill="#F2645A"/>
+            <rect x="6" y="10" width="2" height="2" fill="#FF8A80"/><rect x="8" y="10" width="2" height="2" fill="#FF8A80"/>
+            <rect x="10" y="10" width="2" height="2" fill="#F2645A"/><rect x="5" y="12" width="2" height="2" fill="#F2645A"/>
+            <rect x="7" y="12" width="2" height="2" fill="#F2645A"/><rect x="9" y="12" width="2" height="2" fill="#F2645A"/>
+            <rect x="6" y="14" width="2" height="2" fill="#F2645A"/>
+          </svg>
+        </div>
+      `
+    },
+    {
+      id: 'coupon',
+      label: 'Coupon',
+      iconClass: 'c-coupon',
+      icon: `<svg width="34" height="34" viewBox="0 0 64 64"><path d="M8 24a4 4 0 100-8 4 4 0 000 8z" fill="none"/><rect x="6" y="18" width="52" height="28" rx="6" fill="#E7A93D" stroke="#3A2E27" stroke-width="2"/><line x1="20" y1="18" x2="20" y2="46" stroke="#3A2E27" stroke-width="2" stroke-dasharray="3 3"/><text x="34" y="36" font-size="12" text-anchor="middle" fill="#3A2E27" font-family="Arial">%</text></svg>`,
+      render: () => `
+        <div class="modal-eyebrow">REDEEM ME</div>
+        <div class="skin-coupon">
+          <div class="ticket">
+            <div class="good-for">GOOD FOR ONE</div>
+            <div class="reward">Claim 1 date night of your choice!</div>
+            <div class="fine-print">or just get lots of kissies</div>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: 'music',
+      label: 'Music',
+      iconClass: 'c-music',
+      icon: `<svg width="34" height="34" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#3A2E27" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#e3e8fa" stroke="#3A2E27" stroke-width="2"/><circle cx="32" cy="32" r="2.5" fill="#3A2E27"/></svg>`,
+      render: () => `
+        <div class="modal-eyebrow">A SONG FOR YOU</div>
+        <div class="skin-music">
+          <div class="cd"><div class="cd-hole"></div></div>
+          <p class="song-note">Hearing this song always reminds me of you.</p>
+          <iframe class="spotify-embed" style="border-radius:12px; margin-top:12px;" src="https://open.spotify.com/embed/track/0JXXNGljqupsJaZsgSbMZV?utm_source=generator" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        </div>
+      `
+    },
+    {
+      id: 'letter',
+      label: 'Letter',
+      iconClass: 'c-letter',
+      icon: `<svg width="34" height="34" viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="34" rx="3" fill="#fff" stroke="#3A2E27" stroke-width="2"/><path d="M8 18 L32 38 L56 18" fill="none" stroke="#3A2E27" stroke-width="2"/><path d="M20 44 l-4 6 M44 44 l4 6" stroke="#3A2E27" stroke-width="1.5"/><circle cx="32" cy="30" r="4" fill="#F2645A"/></svg>`,
+      render: () => `
+        <div class="modal-eyebrow">A LETTER</div>
+        <div class="skin-letter">
+          <div class="letter-paper">Dear Joshua,
+
+Happy birthday my love. I love you so much.
+
+I hope you have a wonderful birthday today. I know you said you feel like it's just a normal day, but I hope this time it doesn't. Being with me means celebrating you, not just on your birthday, but celebrating everything that makes you you. That includes you having your me time, your kimi time, play time, eepy toime, and everything that you love doing.
+
+I understand you're not a gift person, probably not a surprise person as well? So I made this little thing instead where you can go back to and check it once in a while whenever you feel like it. It may not be your birthday on other days you check this but still, it's something to remind you that you're celebrated just by existing.
+
+Let this be a reminder that your presence alone is a gift to everyone around you. You may not notice it but we do. Ever since I met you, there haven't been a time where you failed to make me or anyone around you feel better or safe. Maybe it's you being logical, practical, or just completely level headed. But for me, you are that person who I can reach out to and be comfortable with. I often think about how we even got close, honestly, I think it's all you. You always made every event or situation safe for us to exist. Whether it's us not talking or me yapping so much literally about anything and everything, you still make an effort to be present. I love that about you.
+
+It's this one day that's significantly yours, a day that anyone who knows you will be reminded that you're part of their life. That's why I want you to know that your birthday will always have a place in my mind, in my heart, always.
+
+I hope you know that I appreciate you, truly, as a friend and your girlfriend hehe. I wish for you to be able to do everything you want to be. I will always support you and be with you.
+
+Happy birthday again Joshua, being with you is amazing. To more birthdays together. I love you so much, Joshua!</div>
+        </div>
+      `
+    }
+  ];
+
+  const boxZone = document.getElementById('boxZone');
+  const boxWrap = document.getElementById('boxWrap');
+  const iconsOrbit = document.getElementById('iconsOrbit');
+  const overlay = document.getElementById('overlay');
+  const modalContent = document.getElementById('modalContent');
+  const modalClose = document.getElementById('modalClose');
+  const backArrow = document.getElementById('backArrow');
+  const bdayBanner = document.getElementById('bdayBanner');
+  const confettiFall = document.getElementById('confettiFall');
+
+  let opened = false;
+
+  // layout positions around a circle
+  function layoutIcons(){
+    const n = ITEMS.length;
+    const radius = Math.min(window.innerWidth, window.innerHeight) * 0.28;
+    ITEMS.forEach((item, i) => {
+      const angle = (i / n) * Math.PI * 2 - Math.PI/2;
+      const tx = Math.cos(angle) * radius;
+      const ty = Math.sin(angle) * radius;
+      const el = document.getElementById('icon-' + item.id);
+      if(el){
+        el.style.setProperty('--tx', tx + 'px');
+        el.style.setProperty('--ty', ty + 'px');
+        el.style.setProperty('--rot', (i % 2 === 0 ? 4 : -4) + 'deg');
+        el.style.setProperty('--float-delay', (i * 0.3) + 's');
+      }
+    });
+  }
+
+  function buildIcons(){
+    iconsOrbit.classList.add('active');
+    iconsOrbit.innerHTML = ITEMS.map(item => `
+      <button class="icon-item" id="icon-${item.id}" data-id="${item.id}">
+        <div class="icon-circle ${item.iconClass}">${item.icon}</div>
+        <div class="icon-label">${item.label}</div>
+      </button>
+    `).join('');
+    layoutIcons();
+
+    ITEMS.forEach((item, i) => {
+      const el = document.getElementById('icon-' + item.id);
+      setTimeout(() => {
+        el.classList.add('show');
+        setTimeout(() => el.classList.add('float'), 600);
+      }, i * 90);
+
+      el.addEventListener('click', () => openModal(item));
+    });
+  }
+
+  function spawnConfetti(){
+    const colors = ['#F2645A','#E7A93D','#4FB6AE','#7a8cf0'];
+    for(let i=0;i<24;i++){
+      const p = document.createElement('div');
+      const size = 6 + Math.random()*6;
+      const angle = Math.random()*Math.PI*2;
+      const dist = 60 + Math.random()*160;
+      p.style.position = 'absolute';
+      p.style.left = '50%';
+      p.style.top = '50%';
+      p.style.width = size+'px';
+      p.style.height = size+'px';
+      p.style.background = colors[i % colors.length];
+      p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      p.style.pointerEvents = 'none';
+      p.style.zIndex = 3;
+      p.style.transition = 'transform 0.9s cubic-bezier(.2,.8,.2,1), opacity 0.9s ease';
+      p.style.transform = 'translate(-50%,-50%)';
+      p.style.opacity = '1';
+      boxZone.appendChild(p);
+      requestAnimationFrame(() => {
+        const x = Math.cos(angle)*dist;
+        const y = Math.sin(angle)*dist - 40;
+        p.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${Math.random()*360}deg)`;
+        p.style.opacity = '0';
+      });
+      setTimeout(() => p.remove(), 950);
+    }
+  }
+
+  function spawnConfettiFall(){
+    const colors = ['#F2645A','#E7A93D','#4FB6AE','#7a8cf0','#FF8A80'];
+    const count = 46;
+    for(let i=0;i<count;i++){
+      const p = document.createElement('div');
+      const size = 7 + Math.random()*7;
+      const left = Math.random()*100;
+      const duration = 2.2 + Math.random()*1.4;
+      const delay = Math.random()*0.5;
+      p.className = 'confetti-piece';
+      p.style.left = left + 'vw';
+      p.style.width = size+'px';
+      p.style.height = size*(Math.random()>0.5?1:1.6)+'px';
+      p.style.background = colors[i % colors.length];
+      p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      p.style.animationDuration = duration + 's';
+      p.style.animationDelay = delay + 's';
+      confettiFall.appendChild(p);
+      setTimeout(() => p.remove(), (duration+delay) * 1000 + 100);
+    }
+  }
+
+  function openBox(){
+    if(opened) return;
+    opened = true;
+    boxWrap.classList.remove('shake');
+    boxWrap.classList.add('pop');
+    spawnConfetti();
+    setTimeout(() => {
+      boxZone.classList.add('hidden');
+      bdayBanner.classList.add('pop');
+      spawnConfettiFall();
+      setTimeout(() => {
+        buildIcons();
+        backArrow.classList.add('show');
+      }, 1900);
+    }, 260);
+  }
+
+  function closeBox(){
+    if(!opened) return;
+    opened = false;
+    closeModal();
+    backArrow.classList.remove('show');
+    iconsOrbit.classList.remove('active');
+    iconsOrbit.innerHTML = '';
+    bdayBanner.classList.remove('pop');
+    confettiFall.innerHTML = '';
+    boxZone.classList.remove('hidden');
+    boxWrap.classList.remove('pop');
+    boxWrap.classList.add('shake');
+  }
+
+  boxZone.addEventListener('click', openBox);
+  backArrow.addEventListener('click', closeBox);
+
+  function openModal(item){
+    modalContent.innerHTML = item.render();
+    overlay.classList.add('open');
+  }
+  function closeModal(){
+    overlay.classList.remove('open');
+  }
+  modalClose.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape') closeModal();
+  });
+
+  window.addEventListener('resize', () => {
+    if(opened) layoutIcons();
+  });
+</script>
+
+</body>
+</html>
